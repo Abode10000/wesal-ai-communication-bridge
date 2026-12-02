@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Runtime data (never commit sessions, recorded samples or logs)
+backend/.env
+backend/data/
+backend/logs/
+backend/models/*.joblib
+backend/reports/*.png
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/public/mediapipe/
+frontend/public/models/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+frontend/src/generated.css

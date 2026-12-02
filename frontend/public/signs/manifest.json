@@ -1,0 +1,4 @@
+{
+  "_note": "Map lower-case phrases to verified sign images placed in this folder, e.g. \"thank you\": \"thank-you.png\". Leave empty until assets are verified by a sign-language source.",
+  "signs": {}
+}

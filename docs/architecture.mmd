@@ -1,0 +1,39 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Segoe UI, Arial","primaryColor":"#ffffff","primaryBorderColor":"#0b1f3a","lineColor":"#2a4f84","clusterBkg":"#f2f6fb","clusterBorder":"#0b1f3a"}}}%%
+flowchart TB
+  subgraph BROWSERS["Browsers (one session code, two tabs or devices)"]
+    direction LR
+    subgraph A["Audio Mode · blind user"]
+      MIC[Microphone] --> REC[Recorder<br/>WebM in memory]
+      PLAY[Audio playback<br/>replay · earcons]
+    end
+    subgraph V["Visual Mode · deaf user"]
+      CAM[Webcam] --> MP[MediaPipe Hand Landmarker<br/>21 landmarks · WASM]
+      UI[Sentence builder · type<br/>signs · history]
+    end
+  end
+  subgraph S["Flask + Flask-SocketIO backend · 127.0.0.1:5000"]
+    direction LR
+    SIO{{Socket.IO room<br/>per session}}
+    CLF[Gesture classifier<br/>rules / RandomForest]
+    STAB[Confidence filter<br/>+ stabilizer]
+    SES[Session service<br/>tokens · validation · de-dup]
+    DB[(SQLite<br/>text only)]
+    WHISPER[Whisper STT<br/>faster-whisper · offline]
+    TTS[Edge-TTS<br/>text → speech]
+    LOG[Latency metrics]
+  end
+  REC -- POST /api/stt --> WHISPER
+  WHISPER -- text --> REC
+  REC -- speech text --> SIO
+  MP -- landmarks only --> SIO
+  SIO --> CLF --> STAB -- stable gesture --> UI
+  UI -- gesture / text --> SIO
+  SIO <--> SES <--> DB
+  SIO -- message --> UI
+  SIO -- message --> PLAY
+  PLAY -- POST /api/tts --> TTS
+  SIO -.-> LOG
+  classDef ai fill:#ccfbf1,stroke:#0d9488,color:#0b1f3a;
+  classDef io fill:#0b1f3a,stroke:#0b1f3a,color:#ffffff;
+  class MP,CLF,STAB,TTS,WHISPER ai;
+  class MIC,CAM io;
